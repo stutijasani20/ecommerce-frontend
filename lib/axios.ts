@@ -1,39 +1,74 @@
-import axios from 'axios';
+import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+// ─── Token registry ───────────────────────────────────────────────────────────
+// A lightweight module-level store so the axios interceptor can read/write the
+// JWT without importing Zustand (which would create a circular dependency).
+let _authToken: string | null = null;
+let _onUnauthorized: (() => void) | null = null;
+
+export function setAuthToken(token: string | null): void {
+  _authToken = token;
+}
+
+export function getAuthToken(): string | null {
+  return _authToken;
+}
+
+/** Called by authStore to register its logout + redirect handler. */
+export function registerUnauthorizedHandler(fn: () => void): void {
+  _onUnauthorized = fn;
+}
+
+// ─── Axios instance ───────────────────────────────────────────────────────────
+const apiClient = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api/v1',
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 15_000,
 });
 
-// Request interceptor
-api.interceptors.request.use(
-  (config) => {
-    // Add auth token if available (e.g. from localStorage or cookies)
-    // const token = localStorage.getItem('token');
-    // if (token) {
-    //   config.headers.Authorization = `Bearer ${token}`;
-    // }
+// ─── Request interceptor: attach JWT ─────────────────────────────────────────
+apiClient.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const token = _authToken;
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  },
+  (error: AxiosError) => Promise.reject(error),
 );
 
-// Response interceptor
-api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  (error) => {
-    // Handle global errors (e.g. 401 Unauthorized)
-    if (error.response?.status === 401) {
-      // Redirect to login or refresh token
+// ─── Response interceptor: normalised error handling ─────────────────────────
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: AxiosError<{ detail?: string | Array<{ msg: string }> }>) => {
+    const status = error.response?.status;
+
+    if (status === 401) {
+      // Clear in-memory token
+      _authToken = null;
+      // Delegate logout + redirect to the auth store handler (if registered)
+      if (_onUnauthorized) {
+        _onUnauthorized();
+      } else if (typeof window !== 'undefined') {
+        window.location.href = '/login';
+      }
     }
+
+    // Normalise the error message from FastAPI's detail field
+    const rawDetail = error.response?.data?.detail;
+    const message =
+      typeof rawDetail === 'string'
+        ? rawDetail
+        : Array.isArray(rawDetail)
+          ? rawDetail[0]?.msg ?? 'An error occurred'
+          : error.message;
+
+    // Attach a human-readable message so callers can use `err.message` directly
+    error.message = message;
     return Promise.reject(error);
   },
 );
 
-export default api;
+export default apiClient;

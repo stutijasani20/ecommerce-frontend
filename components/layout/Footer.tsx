@@ -1,105 +1,137 @@
-import React from 'react';
 import Link from 'next/link';
-import { Package, Facebook, Twitter, Instagram, Github, Mail, Phone, MapPin } from 'lucide-react';
+import { Package, Mail, Phone, MapPin, Facebook, Instagram } from 'lucide-react';
+
+const productLinks = [
+  'Fridge Stands',
+  'TV Stands',
+  'Washing Machine Stands',
+  'Matka Stands',
+  'Bath Stools',
+  'Juicers',
+  'Kitchenware Items',
+];
+
+const quickLinks = [
+  { label: 'Home', href: '#home' },
+  { label: 'About Us', href: '#about' },
+  { label: 'Products', href: '#products' },
+  { label: 'Contact', href: '#contact' },
+];
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t bg-gray-50/50 text-gray-900 border-gray-200">
-      <div className="container mx-auto px-4 py-16 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Logo and About */}
-          <div className="flex flex-col space-y-6">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="bg-blue-600 p-1 rounded-lg">
-                <Package className="h-5 w-5 text-white" />
+    <footer className="bg-[#1a365d] text-white">
+      <div className="container mx-auto px-4 lg:px-8 py-14">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+
+          {/* Brand */}
+          <div className="lg:col-span-1">
+            <Link href="/" className="flex items-center gap-2.5 mb-5">
+              <div className="bg-white/10 p-2 rounded-lg">
+                <Package className="w-5 h-5 text-[#c5a059]" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-gray-900 uppercase">
-                HomeBasics
-              </span>
+              <div className="leading-tight">
+                <span className="block font-bold font-['Playfair_Display'] text-white text-lg">Giriraj Marketing</span>
+                <span className="block text-[10px] text-gray-400 uppercase tracking-widest">Home & Kitchen Utility</span>
+              </div>
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-gray-500 font-medium">
-              Your one-stop destination for durable appliance stands, household storage solutions, and home utility essentials. Built to last, designed for efficiency.
+            <p className="text-gray-400 text-sm leading-relaxed mb-6 max-w-xs">
+              A trusted family business supplying quality home and kitchen utility products across Gujarat. Built on honesty, priced fairly.
             </p>
-            <div className="flex space-x-2">
-              <Link href="#" className="p-2 transition-all hover:bg-blue-50 text-gray-400 hover:text-blue-600 rounded-xl">
-                <Facebook className="h-5 w-5" />
+            <div className="flex gap-2">
+              <Link href="#" className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/8 hover:bg-[#c5a059] text-gray-400 hover:text-white transition-all">
+                <Facebook className="w-4 h-4" />
               </Link>
-              <Link href="#" className="p-2 transition-all hover:bg-blue-50 text-gray-400 hover:text-blue-600 rounded-xl">
-                <Twitter className="h-5 w-5" />
-              </Link>
-              <Link href="#" className="p-2 transition-all hover:bg-blue-50 text-gray-400 hover:text-blue-600 rounded-xl">
-                <Instagram className="h-5 w-5" />
-              </Link>
-              <Link href="#" className="p-2 transition-all hover:bg-blue-50 text-gray-400 hover:text-blue-600 rounded-xl">
-                <Github className="h-5 w-5" />
+              <Link href="#" className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/8 hover:bg-[#c5a059] text-gray-400 hover:text-white transition-all">
+                <Instagram className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
           {/* Quick Links */}
-          <div className="flex flex-col space-y-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Shop Utility</h3>
-            <nav className="flex flex-col space-y-3 text-sm text-gray-600 font-medium">
-              <Link href="/category/stands" className="transition-colors hover:text-blue-600">
-                Appliance Stands
-              </Link>
-              <Link href="/category/storage" className="transition-colors hover:text-blue-600">
-                Storage & Cleaning
-              </Link>
-              <Link href="/category/essentials" className="transition-colors hover:text-blue-600">
-                Bath & Waste
-              </Link>
-              <Link href="/new-arrivals" className="transition-colors hover:text-blue-600">
-                New Arrivals
-              </Link>
-            </nav>
+          <div>
+            <h4 className="text-[#c5a059] text-xs font-bold uppercase tracking-widest mb-5">Quick Links</h4>
+            <ul className="space-y-2.5">
+              {quickLinks.map(({ label, href }) => (
+                <li key={label}>
+                  <Link href={href} className="text-gray-400 text-sm hover:text-[#c5a059] transition-colors">
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Contact Support */}
-          <div className="flex flex-col space-y-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Contact Us</h3>
-            <nav className="flex flex-col space-y-3 text-sm text-gray-600 font-medium">
-              <div className="flex items-center space-x-3">
-                <Mail className="h-4 w-4 text-blue-600" />
-                <span>support@homebasics.com</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="h-4 w-4 text-blue-600" />
-                <span>+1 (800) UTILITY</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <MapPin className="h-4 w-4 text-blue-600" />
-                <span>123 Utility St, Storage City</span>
-              </div>
-            </nav>
+          {/* Products */}
+          <div>
+            <h4 className="text-[#c5a059] text-xs font-bold uppercase tracking-widest mb-5">Our Products</h4>
+            <ul className="space-y-2.5">
+              {productLinks.map((p) => (
+                <li key={p}>
+                  <Link href="#products" className="text-gray-400 text-sm hover:text-[#c5a059] transition-colors">
+                    {p}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Business Inquiry */}
-          <div className="flex flex-col space-y-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400">Newsletter</h3>
-            <div className="flex flex-col space-y-3">
-              <p className="text-xs text-gray-500 font-medium leading-relaxed">
-                Connect with us for updates on new product launches and bulk order offers.
-              </p>
-              <div className="flex">
-                <input
-                  type="email"
-                  placeholder="Email"
-                  className="w-full h-10 px-4 text-xs bg-white border border-gray-200 rounded-l-xl focus:outline-none focus:border-blue-500"
-                />
-                <button className="h-10 px-4 bg-blue-600 text-white text-xs font-bold rounded-r-xl transition-all hover:bg-blue-700 active:scale-95">
-                  Join
-                </button>
-              </div>
-            </div>
+          {/* Contact */}
+          <div>
+            <h4 className="text-[#c5a059] text-xs font-bold uppercase tracking-widest mb-5">Contact</h4>
+            <ul className="space-y-4">
+              <li>
+                <a href="tel:9426914798" className="flex items-start gap-3 group">
+                  <Phone className="w-4 h-4 text-[#c5a059] mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-gray-400 text-xs">Jignesh Jasani</p>
+                    <p className="text-gray-300 text-sm group-hover:text-white transition-colors">+91 9426914798</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a href="tel:9428233917" className="flex items-start gap-3 group">
+                  <Phone className="w-4 h-4 text-[#c5a059] mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-gray-400 text-xs">Chirag Jasani</p>
+                    <p className="text-gray-300 text-sm group-hover:text-white transition-colors">+91 9428233917</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a href="tel:9428233918" className="flex items-start gap-3 group">
+                  <Phone className="w-4 h-4 text-[#c5a059] mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-gray-400 text-xs">Hiren Jasani</p>
+                    <p className="text-gray-300 text-sm group-hover:text-white transition-colors">+91 9428233918</p>
+                  </div>
+                </a>
+              </li>
+              <li>
+                <a href="mailto:girirajmkt2250@gmail.com" className="flex items-start gap-3 group">
+                  <Mail className="w-4 h-4 text-[#c5a059] mt-0.5 flex-shrink-0" />
+                  <p className="text-gray-300 text-sm group-hover:text-white transition-colors break-all">
+                    girirajmkt2250@gmail.com
+                  </p>
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-[#c5a059] mt-0.5 flex-shrink-0" />
+                <p className="text-gray-400 text-sm">Gujarat, India</p>
+              </li>
+            </ul>
           </div>
+
         </div>
+      </div>
 
-        {/* Copyright */}
-        <div className="mt-16 border-t border-gray-200 pt-8 text-center text-xs font-semibold text-gray-400">
-          <p>© {currentYear} HomeBasics Utility Solutions. All rights reserved.</p>
+      {/* bottom bar */}
+      <div className="border-t border-white/10">
+        <div className="container mx-auto px-4 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
+          <p>© {year} Giriraj Marketing. All rights reserved.</p>
+          <p className="text-xs">Home & Kitchen Utility Products — Gujarat, India</p>
         </div>
       </div>
     </footer>

@@ -36,9 +36,14 @@ export default function LoginForm() {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       setServerError(null);
-      await login(data);
-      const redirect = searchParams.get('redirect') || '/';
-      router.push(redirect);
+      const user = await login(data);
+      const redirect = searchParams.get('redirect');
+      // Admin users go to the admin portal; others go to redirect param or home
+      if (user.is_admin) {
+        router.push(redirect?.startsWith('/admin') ? redirect : '/admin');
+      } else {
+        router.push(redirect || '/');
+      }
       router.refresh();
     } catch (err: unknown) {
       const message =

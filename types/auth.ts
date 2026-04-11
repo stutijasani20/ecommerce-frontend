@@ -1,3 +1,10 @@
+/** Generic API envelope returned by the FastAPI backend */
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string | null;
+  data: T;
+}
+
 export interface User {
   id: string;
   email: string;

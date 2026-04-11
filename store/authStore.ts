@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import apiClient, { setAuthToken, registerUnauthorizedHandler } from '@/lib/axios';
-import type { User, AuthState, LoginRequest, RegisterRequest } from '@/types/auth';
+import type { User, AuthState, LoginRequest, RegisterRequest, ApiResponse } from '@/types/auth';
 import type { TokenResponse } from '@/lib/api';
 
 export const INACTIVITY_TIMEOUT_MS = 60 * 60 * 1000; // 60 minutes
@@ -25,8 +25,8 @@ interface AuthStore extends AuthState {
   setLoading: (loading: boolean) => void;
   /** Restore session on page load — reads token from localStorage, validates with /users/me */
   checkAuth: () => Promise<void>;
-  /** Sign in → FastAPI /auth/login (form-encoded OAuth2) */
-  login: (data: LoginRequest) => Promise<void>;
+  /** Sign in → FastAPI /auth/login (form-encoded OAuth2). Returns the user so the caller can redirect based on is_admin. */
+  login: (data: LoginRequest) => Promise<User>;
   /** Register → FastAPI /auth/register */
   register: (data: RegisterRequest) => Promise<void>;
   /** Clear token from memory + localStorage */
@@ -63,7 +63,8 @@ export const useAuthStore = create<AuthStore>((set) => {
       }
       try {
         setAuthToken(token); // hydrate interceptor before the request
-        const { data: user } = await apiClient.get<User>('/users/me');
+        const { data: envelope } = await apiClient.get<ApiResponse<User>>('/users/me');
+        const user = envelope.data;
         set({ user, isAuthenticated: true, isLoading: false });
       } catch {
         clearPersistedToken();
@@ -88,8 +89,10 @@ export const useAuthStore = create<AuthStore>((set) => {
       setAuthToken(tokenData.access_token);
       persistToken(tokenData.access_token);
 
-      const { data: user } = await apiClient.get<User>('/users/me');
+      const { data: envelope } = await apiClient.get<ApiResponse<User>>('/users/me');
+      const user = envelope.data;
       set({ user, isAuthenticated: true, isLoading: false });
+      return user;
     },
 
     // ── register ──────────────────────────────────────────────────────────────

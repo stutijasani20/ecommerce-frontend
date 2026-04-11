@@ -67,3 +67,15 @@ export interface ProductFilters {
   max_price?: number;
   search?: string;
 }
+
+export interface CreateProductRequest {
+  name: string;
+  description?: string;
+  price: number;
+  stock: number;
+  category?: string;
+  image_url?: string;
+  is_active?: boolean;
+}
+
+export type UpdateProductRequest = Partial<CreateProductRequest>;
